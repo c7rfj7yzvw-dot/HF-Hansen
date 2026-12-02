@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --header-h: calc(4rem + env(safe-area-inset-top));
+  --nav-h: calc(4rem + env(safe-area-inset-bottom));
+  --background: #e6eef2;
+  --foreground: #101820;
+  --card: #fbf8f3;
+  --card-foreground: #101820;
+  --popover: #fffcf7;
+  --popover-foreground: #101820;
+  --primary: #8a5a10;
+  --primary-foreground: #fff8ec;
+  --secondary: #d5e0e6;
+  --secondary-foreground: #101820;
+  --muted: #d5e0e6;
+  --muted-foreground: #243848;
+  --accent: #d7e4ea;
+  --accent-foreground: #101820;
+  --destructive: #a32020;
+  --border: #b7c6d0;
+  --input: #9aafbc;
+  --ring: #8a5a10;
+  --radius: 0.9rem;
+  --brass: #8a5a10;
+  --go: #0c6b48;
+  --stay: #a32020;
+  --marginal: #8a5a10;
+  --ice: #0e5f86;
+  --go-bg: #d8f5e8;
+  --stay-bg: #f8d6d6;
+  --marginal-bg: #f8e7c0;
+  --chart-1: #0c6b48;
+  --chart-2: #8a5a10;
+  --chart-3: #0e5f86;
+  --chart-4: #a32020;
+  --chart-5: #243848;
+  --sidebar: #f4f7f8;
+  --sidebar-foreground: #101820;
+  --sidebar-primary: #8a5a10;
+  --sidebar-primary-foreground: #fff8ec;
+  --sidebar-accent: #d7e4ea;
+  --sidebar-accent-foreground: #101820;
+  --sidebar-border: #b7c6d0;
+  --sidebar-ring: #8a5a10;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #070b10;
+  --foreground: #f2f6f8;
+  --card: #15202b;
+  --card-foreground: #f2f6f8;
+  --popover: #1c2a38;
+  --popover-foreground: #f2f6f8;
+  --primary: #e4b15a;
+  --primary-foreground: #1a1206;
+  --secondary: #1c2a38;
+  --secondary-foreground: #f2f6f8;
+  --muted: #1c2a38;
+  --muted-foreground: #c5d2dc;
+  --accent: #243444;
+  --accent-foreground: #f2f6f8;
+  --destructive: #ff8b8b;
+  --border: #314556;
+  --input: #3c5162;
+  --ring: #e4b15a;
+  --brass: #e4b15a;
+  --go: #3ddba0;
+  --stay: #ff8b8b;
+  --marginal: #f0b429;
+  --ice: #8ec8e6;
+  --go-bg: #0e2a22;
+  --stay-bg: #3a1418;
+  --marginal-bg: #2a220e;
+  --chart-1: #3ddba0;
+  --chart-2: #e4b15a;
+  --chart-3: #8ec8e6;
+  --chart-4: #ff8b8b;
+  --chart-5: #c5d2dc;
+  --sidebar: #101820;
+  --sidebar-foreground: #f2f6f8;
+  --sidebar-primary: #e4b15a;
+  --sidebar-primary-foreground: #1a1206;
+  --sidebar-accent: #243444;
+  --sidebar-accent-foreground: #f2f6f8;
+  --sidebar-border: #314556;
+  --sidebar-ring: #e4b15a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brass: var(--brass);
+  --color-go: var(--go);
+  --color-stay: var(--stay);
+  --color-marginal: var(--marginal);
+  --color-ice: var(--ice);
+  --color-go-bg: var(--go-bg);
+  --color-stay-bg: var(--stay-bg);
+  --color-marginal-bg: var(--marginal-bg);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.0625rem;
+    background-image: linear-gradient(
+      to bottom,
+      transparent 31px,
+      color-mix(in srgb, var(--border) 45%, transparent) 32px
+    );
+    background-size: 100% 32px;
+  }
+  button,
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--brass);
+    color: #1a1206;
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: 1.125rem;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: #101820;
+  font-family: inherit;
+}
+.leaflet-container img {
+  max-width: none !important;
+  max-height: none !important;
+}
+.leaflet-control-attribution {
+  font-size: 11px !important;
+  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
+  color: var(--foreground) !important;
+}
+.night-map .leaflet-tile {
+  filter: brightness(0.42) contrast(1.35) saturate(0.8);
+}
+@media (max-width: 767px) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+}
+.leaflet-bar a {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
