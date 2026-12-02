@@ -192,6 +192,31 @@
   width: 100%;
   background: #101820;
   font-family: inherit;
+  z-index: 0;
+}
+.leaflet-tile-pane {
+  z-index: 200 !important;
+}
+.leaflet-marker-pane {
+  z-index: 650 !important;
+}
+.leaflet-tooltip-pane {
+  z-index: 680 !important;
+}
+.leaflet-popup-pane {
+  z-index: 700 !important;
+}
+.maestro-pin {
+  background: transparent !important;
+  border: 0 !important;
+}
+.gear-map .leaflet-bottom {
+  margin-bottom: calc(var(--sheet-h, 0px) + 8px);
+}
+@media (min-width: 768px) {
+  .gear-map .leaflet-bottom {
+    margin-bottom: 0;
+  }
 }
 .leaflet-container img {
   max-width: none !important;

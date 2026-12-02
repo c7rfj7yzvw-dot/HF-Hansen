@@ -34,7 +34,7 @@ function Clock() {
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { settings } = useLogbook();
-  const map = pathname === "/kart";
+  const map = pathname === "/kart" || pathname.startsWith("/kart/");
 
   return (
     <div className="flex h-dvh bg-background">
@@ -94,7 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
           id="innhold"
           className={cn(
             "min-h-0 flex-1",
-            map ? "overflow-hidden" : "overflow-auto pb-[var(--nav-h)] md:pb-0",
+            map ? "relative overflow-hidden overscroll-none" : "overflow-auto pb-[var(--nav-h)] md:pb-0",
           )}
         >
           {children}
