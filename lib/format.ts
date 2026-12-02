@@ -285,6 +285,16 @@ export function parseDecimal(value: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+export function formatTripTime(hours: number): string {
+  if (!Number.isFinite(hours) || hours <= 0) return "0 min";
+  const minutes = Math.max(1, Math.round(hours * 60));
+  const whole = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (whole <= 0) return `${rest} min`;
+  if (rest === 0) return `${whole} t`;
+  return `${whole} t ${rest} min`;
+}
+
 export function formatDuration(hours: number): string {
   if (hours < 1) return "under 1 t";
   const whole = Math.floor(hours);

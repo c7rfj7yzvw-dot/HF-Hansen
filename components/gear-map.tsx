@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject } from "react";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MutableRefObject } from "react";
+import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { GearForm } from "@/components/gear-form";
 import { Button } from "@/components/ui/button";
-import { GROUND, HARBOR, STORAGE, gearLabel, gearLetter, type Gear } from "@/lib/domain";
+import { GROUND, HARBOR, STORAGE, gearLabel, gearLetter, type Gear, type VerdictLevel } from "@/lib/domain";
+import { RouteWeather, type RouteDraw } from "@/components/route-weather";
 import { distanceNm, formatLat, formatLon, formatNumber, soakStatus } from "@/lib/format";
 import { useLogbook } from "@/lib/use-logbook";
 import { cn } from "@/lib/utils";
@@ -84,18 +85,35 @@ function MapLayerOrder() {
   return null;
 }
 
+function routeColor(level: VerdictLevel): string {
+  switch (level) {
+    case "go":
+      return "#3ddba0";
+    case "marginal":
+      return "#f0b429";
+    case "stay":
+      return "#ff8b8b";
+    default: {
+      const unknown: never = level;
+      return unknown;
+    }
+  }
+}
+
 function GearDetails({
   item,
   selected,
   onOpen,
   onHaul,
   onReset,
+  onRoute,
 }: {
   item: Gear;
   selected: boolean;
   onOpen: (item: Gear) => void;
   onHaul: (id: string) => void;
   onReset: (id: string) => void;
+  onRoute: (item: Gear) => void;
 }) {
   const soak = soakStatus(item);
   const miles = distanceNm(HARBOR, item);
@@ -114,23 +132,26 @@ function GearDetails({
         </p>
         {item.note ? <p className="mt-1 text-sm">{item.note}</p> : null}
       </button>
-      <div className="flex gap-2 px-4 pb-4">
+      <div className="grid grid-cols-2 gap-2 px-4 pb-4">
         {item.active ? (
-          <Button type="button" variant="outline" className="h-12 flex-1" onClick={() => onHaul(item.id)}>
+          <Button type="button" variant="outline" className="h-12" onClick={() => onHaul(item.id)}>
             Røktet nå
           </Button>
         ) : (
-          <Button type="button" variant="outline" className="h-12 flex-1" onClick={() => onReset(item.id)}>
+          <Button type="button" variant="outline" className="h-12" onClick={() => onReset(item.id)}>
             Sett ut igjen
           </Button>
         )}
+        <Button type="button" variant="secondary" className="h-12" onClick={() => onRoute(item)}>
+          Vær på veien
+        </Button>
       </div>
     </div>
   );
 }
 
 export default function GearMap() {
-  const { gear, ready, haulGear, resetGear } = useLogbook();
+  const { gear, ready, haulGear, resetGear, settings } = useLogbook();
   const mapRef = useRef<L.Map | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<HTMLElement | null>(null);
@@ -141,6 +162,9 @@ export default function GearMap() {
   const [showHauled, setShowHauled] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [routeGears, setRouteGears] = useState<Gear[] | null>(null);
+  const [routeDraw, setRouteDraw] = useState<RouteDraw | null>(null);
+  const onDraw = useCallback((draw: RouteDraw | null) => setRouteDraw(draw), []);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Gear | null>(null);
   const [draft, setDraft] = useState<{ lat: number; lon: number } | null>(null);
@@ -244,6 +268,32 @@ export default function GearMap() {
     setFormOpen(true);
   };
 
+  const startRoute = (items: Gear[]) => {
+    setRouteGears(items);
+    setSheetOpen(true);
+    setPlacing(false);
+  };
+
+  const closeRoute = () => {
+    setRouteGears(null);
+    setRouteDraw(null);
+  };
+
+  useEffect(() => {
+    if (!routeDraw || routeDraw.segments.length === 0) return;
+    const frame = requestAnimationFrame(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      const sheet = sheetRef.current?.offsetHeight ?? 280;
+      const points = routeDraw.segments.flatMap((segment) => [segment.from, segment.to]);
+      map.fitBounds(
+        points.map((point) => [point.lat, point.lon] as [number, number]),
+        { paddingTopLeft: [24, 76], paddingBottomRight: [24, sheet + 20], maxZoom: 12 },
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [routeDraw]);
+
   return (
     <div
       ref={frameRef}
@@ -282,6 +332,23 @@ export default function GearMap() {
               />
             );
           })}
+          {routeDraw?.segments.map((segment, index) => (
+            <Polyline
+              key={`${segment.from.lat}-${segment.to.lat}-${index}`}
+              positions={[
+                [segment.from.lat, segment.from.lon],
+                [segment.to.lat, segment.to.lon],
+              ]}
+              pathOptions={{ color: routeColor(segment.level), weight: 6, opacity: 0.95 }}
+            />
+          ))}
+          {routeDraw?.device ? (
+            <CircleMarker
+              center={[routeDraw.origin.lat, routeDraw.origin.lon]}
+              radius={8}
+              pathOptions={{ color: "#f2f6f8", weight: 2, fillColor: "#e4b15a", fillOpacity: 1 }}
+            />
+          ) : null}
         </MapContainer>
         <div className="pointer-events-none absolute top-3 right-3 left-3 z-[1000] flex flex-wrap gap-2">
           <Button
@@ -319,7 +386,7 @@ export default function GearMap() {
         aria-label="Redskap"
         className={cn(
           "absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t border-border bg-background shadow-[0_-12px_40px_rgba(0,0,0,.45)]",
-          sheetOpen && "max-md:h-[min(52%,24rem)]",
+          (sheetOpen || routeGears != null) && "max-md:h-[min(62%,28rem)]",
           "md:inset-y-0 md:right-0 md:left-auto md:z-auto md:h-auto md:max-h-none md:w-96 md:rounded-none md:border-t-0 md:border-l md:shadow-none",
         )}
       >
@@ -369,10 +436,37 @@ export default function GearMap() {
             {showHauled ? "Skjul røktet" : "Vis røktet"}
           </button>
         </div>
+        {routeGears ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <RouteWeather
+              key={routeGears.map((item) => item.id).join(",")}
+              gears={routeGears}
+              knots={settings.boatSpeedKnots}
+              onDraw={onDraw}
+              onClose={closeRoute}
+            />
+          </div>
+        ) : null}
         <div
           id="redskap-liste"
-          className={cn("min-h-0 overflow-y-auto md:flex-1", sheetOpen ? "flex-1" : "max-md:hidden")}
+          className={cn(
+            "min-h-0 overflow-y-auto md:flex-1",
+            routeGears && "hidden",
+            sheetOpen ? "flex-1" : "max-md:hidden",
+          )}
         >
+          {visible.filter((item) => item.active).length > 1 ? (
+            <div className="px-4 pt-3">
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-12 w-full"
+                onClick={() => startRoute(visible.filter((item) => item.active))}
+              >
+                Vær til alt redskap
+              </Button>
+            </div>
+          ) : null}
           {visible.length === 0 ? (
             <p className="px-4 py-6 text-base">Ingen redskap i sjøen. Trykk Nytt redskap og deretter i kartet.</p>
           ) : (
@@ -385,6 +479,7 @@ export default function GearMap() {
                     onOpen={openEdit}
                     onHaul={haulGear}
                     onReset={resetGear}
+                    onRoute={(gearItem) => startRoute([gearItem])}
                   />
                 </li>
               ))}
@@ -402,6 +497,7 @@ export default function GearMap() {
               onOpen={openEdit}
               onHaul={haulGear}
               onReset={resetGear}
+              onRoute={(gearItem) => startRoute([gearItem])}
             />
           ) : (
             <p className="px-4 pb-4 text-base">Trykk et merke i kartet.</p>

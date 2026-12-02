@@ -72,6 +72,7 @@ export type Settings = {
   reg: string;
   callSign: string;
   homePort: string;
+  boatSpeedKnots: number;
   prices: Record<SpeciesId, number>;
 };
 
@@ -95,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reg: "F-41-H",
   callSign: "LN6894",
   homePort: "Hammerfest",
+  boatSpeedKnots: 8,
   prices: { ...DEFAULT_PRICES },
 };
 

@@ -43,6 +43,7 @@ export function SettingsView() {
   const [reg, setReg] = useState(settings.reg);
   const [callSign, setCallSign] = useState(settings.callSign);
   const [homePort, setHomePort] = useState(settings.homePort);
+  const [speed, setSpeed] = useState(String(settings.boatSpeedKnots));
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function SettingsView() {
     setReg(settings.reg);
     setCallSign(settings.callSign);
     setHomePort(settings.homePort);
+    setSpeed(String(settings.boatSpeedKnots));
   }, [ready, settings]);
 
   return (
@@ -134,6 +136,28 @@ export function SettingsView() {
             onBlur={() => saveSettings({ homePort: homePort.trim() || settings.homePort })}
           />
         </Field>
+        <Field label="Fart, knop" htmlFor="fart">
+          <BigInput
+            id="fart"
+            inputMode="decimal"
+            aria-label="Fart i knop"
+            value={ready ? speed : ""}
+            onChange={(event) => setSpeed(event.target.value)}
+            onBlur={() => {
+              const parsed = parseDecimal(speed);
+              if (parsed == null || parsed < 1 || parsed > 30) {
+                setSpeed(String(settings.boatSpeedKnots));
+                return;
+              }
+              const knots = Math.round(parsed * 10) / 10;
+              saveSettings({ boatSpeedKnots: knots });
+              setSpeed(String(knots));
+            }}
+          />
+        </Field>
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Brukes til tiden fra deg og ut til redskapet. 8 knop passer en liten båt.
+        </p>
       </section>
       <section className="panel mt-4 grid gap-3 p-4">
         <h2 className="text-lg font-semibold">Pris per kg</h2>
@@ -201,6 +225,7 @@ export function SettingsView() {
             setReg("F-41-H");
             setCallSign("LN6894");
             setHomePort("Hammerfest");
+            setSpeed("8");
           }}
         >
           {armed ? "Ja, slett alt på denne enheten" : "Nullstill lokal data"}

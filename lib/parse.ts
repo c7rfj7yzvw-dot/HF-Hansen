@@ -1,4 +1,4 @@
-import { GROUND, type ConditionsPayload, type HourPoint, type MoonInfo, type SunInfo, type TideExtreme, type TidePoint } from "@/lib/domain";
+import { GROUND, type ConditionsPayload, type HourPoint, type MoonInfo, type SunInfo, type TideExtreme, type TidePoint, type Verdict } from "@/lib/domain";
 import { moonPhaseName } from "@/lib/format";
 import { judge } from "@/lib/verdict";
 
@@ -238,20 +238,16 @@ function toHour(loc: LocPoint, ocean: OceanPoint | undefined): HourPoint {
   };
 }
 
-export function buildConditions(input: {
-  now?: Date;
-  fetchedAt?: string;
-  expiresAt?: string;
-  location: unknown;
-  ocean: unknown | null;
-  sun: unknown | null;
-  moon: unknown | null;
-  tide: TideParse | null;
-  warnings?: string[];
-}): ConditionsPayload {
-  const now = input.now ?? new Date();
-  const location = parseLocation(input.location).sort((a, b) => a.time.localeCompare(b.time));
-  const ocean = input.ocean ? parseOcean(input.ocean) : null;
+export type PointSeries = {
+  current: HourPoint;
+  hourly: HourPoint[];
+  pressureChange3h: number | null;
+  verdict: Verdict;
+};
+
+export function buildPointSeries(locationJson: unknown, oceanJson: unknown | null, now = new Date()): PointSeries {
+  const location = parseLocation(locationJson).sort((a, b) => a.time.localeCompare(b.time));
+  const ocean = oceanJson ? parseOcean(oceanJson) : null;
   const oceanByTime = new Map((ocean?.points ?? []).map((point) => [point.time, point]));
   const nowMs = now.getTime();
   const hourly = location
@@ -288,6 +284,24 @@ export function buildConditions(input: {
     pressureChange3h,
     strictMissing: true,
   });
+  return { current, hourly, pressureChange3h, verdict };
+}
+
+export function buildConditions(input: {
+  now?: Date;
+  fetchedAt?: string;
+  expiresAt?: string;
+  location: unknown;
+  ocean: unknown | null;
+  sun: unknown | null;
+  moon: unknown | null;
+  tide: TideParse | null;
+  warnings?: string[];
+}): ConditionsPayload {
+  const now = input.now ?? new Date();
+  const ocean = input.ocean ? parseOcean(input.ocean) : null;
+  const series = buildPointSeries(input.location, input.ocean, now);
+  const { current, hourly, pressureChange3h, verdict } = series;
   const sun = input.sun ? parseSun(input.sun) : null;
   const moon = input.moon ? parseMoon(input.moon) : null;
   const warnings = [...(input.warnings ?? [])];

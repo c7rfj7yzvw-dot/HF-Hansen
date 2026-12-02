@@ -36,6 +36,11 @@ function themeOf(value: unknown): ThemeName {
   return value === "day" ? "day" : "night";
 }
 
+function knotsOf(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 1 || value > 30) return 8;
+  return Math.round(value * 10) / 10;
+}
+
 export function normalizeSettings(raw: unknown): Settings {
   const base: Settings = {
     ...DEFAULT_SETTINGS,
@@ -59,6 +64,7 @@ export function normalizeSettings(raw: unknown): Settings {
     reg: text(raw.reg, base.reg).slice(0, 20),
     callSign: text(raw.callSign, base.callSign).slice(0, 20),
     homePort: text(raw.homePort, base.homePort).slice(0, 40),
+    boatSpeedKnots: knotsOf(raw.boatSpeedKnots),
     prices,
   };
 }
