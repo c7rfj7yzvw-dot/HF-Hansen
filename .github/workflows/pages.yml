@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          NEXT_PUBLIC_BASE_PATH: /Hf-Hansen
+          NEXT_PUBLIC_BASE_PATH: /HF-Hansen
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

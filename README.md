@@ -65,7 +65,7 @@ npm start
 
 Appen er statisk. Vær og tidevann hentes i nettleseren fra Meteorologisk institutt og Kartverket. Begge svarer med `Access-Control-Allow-Origin: *`. Nettleseren setter selv User-Agent, og siden identifiserer seg med `Origin`, slik MET tillater når User-Agent ikke kan settes fra JavaScript. Samme varsel lagres lokalt i minst 30 minutter.
 
-GitHub Pages for depotet `Hf-Hansen` blir `https://c7rfj7yzvw-dot.github.io/Hf-Hansen/`. Arbeidsflyten i `.github/workflows/pages.yml` bygger med `NEXT_PUBLIC_BASE_PATH=/Hf-Hansen` og publiserer mappen `out`. Tjenestearbeideren ligger under samme sti, så den virker på prosjektsiden.
+GitHub Pages for depotet `HF-Hansen` blir `https://c7rfj7yzvw-dot.github.io/HF-Hansen/`. Arbeidsflyten i `.github/workflows/pages.yml` bygger med `NEXT_PUBLIC_BASE_PATH=/HF-Hansen` og publiserer mappen `out`. Tjenestearbeideren registreres med sti og scope `/HF-Hansen/`, og manifestet bruker samme `start_url` og `scope`, så den virker på prosjektsiden.
 
 Lokalt, uten den prefiksen:
 
